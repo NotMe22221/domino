@@ -285,5 +285,7 @@ export function rescues(s, choice) {
     const old = best[o.kind];
     if (!old || less(score(o.result), score(old.result)) < 0) best[o.kind] = o;
   }
-  return Object.values(best).sort((a, b) => less(score(a.result), score(b.result)) || effort[a.kind] - effort[b.kind]);
+  const ranked = Object.values(best).sort((a, b) => less(score(a.result), score(b.result)) || effort[a.kind] - effort[b.kind]);
+  // Leave out anything that costs more than dropping, unless it is the only way to avoid a serious risk.
+  return ranked.filter((o, i) => i === 0 || o.saves > 0);
 }

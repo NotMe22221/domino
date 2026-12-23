@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Domino</title>
+<meta name="claude:search" content="Domino shows college students what falls if they drop a class. Pick a class and a row of black dominoes on a yellow table tips over: full-time status, Pell Grant, loan, scholarship, graduation date. It then ranks cheaper ways out and the questions to ask the aid office. A drop-a-class financial aid simulator and calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="See what falls before you drop a class.">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header class="table">
+  <nav aria-label="Main">
+    <strong>Domino</strong>
+    <span><a href="#numbers">My numbers</a><a href="play/index.html">Play the game</a></span>
+  </nav>
+  <div class="intro">
+    <h1>What falls if you drop that class?</h1>
+    <p>Tap a class. Domino checks your aid, your scholarships and your graduation date, then finds a cheaper way out.</p>
+  </div>
+  <div class="who" id="who" role="group" aria-label="Choose an example student"></div>
+  <div class="classes" id="classes" role="group" aria-label="Classes this term"></div>
+  <ul class="row" id="row" aria-label="What each domino does"></ul>
+</header>
+
+<main>
+  <section class="verdict" aria-live="polite">
+    <h2 id="verdict"></h2>
+    <p id="verdictNote"></p>
+    <button id="reset" class="quiet" hidden>Stand them back up</button>
+  </section>
+
+  <section id="waysSection" class="ways">
+    <div class="wrap">
+      <h2>Ways out</h2>
+      <p id="waysNote"></p>
+      <ol id="ways"></ol>
+    </div>
+  </section>
+
+  <section id="askSection" class="wrap">
+    <h2>Ask before you drop</h2>
+    <p>Your school decides these. Each answer you fill in narrows the range above.</p>
+    <div id="asks"></div>
+    <div id="mail" class="mail">
+      <h3>Email for your aid office</h3>
+      <pre id="mailText"></pre>
+      <button id="copy">Copy email</button>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Why each one falls or stands</h2>
+    <ul id="why" class="why"></ul>
+  </section>
+
+  <section class="borrow">
+    <div class="wrap">
+      <h2>What if you borrowed to cover it?</h2>
+      <p>GradBuddy plans your loans twice, with and without this cost, so you can see what it adds up to after interest.</p>
+      <form id="borrow">
+        <label>College's state<input id="b-cstate" maxlength="2" autocomplete="off" required></label>
+        <label>College<input id="b-college" list="collegeList" autocomplete="off" required></label>
+        <datalist id="collegeList"></datalist>
+        <label>Your home state<input id="b-state" maxlength="2" autocomplete="off" required></label>
+        <label>Major<input id="b-major" list="majorList" autocomplete="off" required></label>
+        <datalist id="majorList"></datalist>
+        <label>Family income a year<input id="b-income" type="number" min="0" step="1000" required></label>
+        <label>Amount to cover<input id="b-amount" type="number" min="0" step="1" required></label>
+        <button>Compare plans</button>
+      </form>
+      <div id="borrowOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="numbers" class="wrap">
+    <h2>Use your own numbers</h2>
+    <p>Everything here stays in your browser. Start from the example and change what is different.</p>
+    <form id="mine"></form>
+  </section>
+
+  <section class="play">
+    <div class="wrap">
+      <h2>Play it first</h2>
+      <p>You run the advising desk. Five students want to drop a class, and you can only make one or two calls before the deadline. The game uses the same rules as this page.</p>
+      <a class="button" href="play/index.html">Open the game</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Domino estimates. It covers US undergraduate aid on a semester calendar for 2026–27. Your aid office has the final say, so check with them before you drop. The students are made up.</p>
+</footer>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>
