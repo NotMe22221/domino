@@ -173,7 +173,7 @@ export function evaluate(s, choice, policy = {}) {
     atStake: sapFalls ? dollars(s.pellYear + s.loanYear) : 0,
     why: !paceOk ? `You would have passed ${p(st.pace)} of the credits you tried. Your school requires ${p(s.minPace)}.`
       : !gpaOk ? `Your GPA would be about ${st.gpa.toFixed(2)}. Your school requires ${s.minGpa.toFixed(1)}.`
-        : t.withdrawn ? `The W counts as tried but not passed. You would be at ${p(st.pace)}, above the ${p(s.minPace)} required.`
+        : t.withdrawn ? `The W counts as tried but not passed. You would be at ${p(st.pace)} and need ${p(s.minPace)}.`
           : `You would have passed ${p(st.pace)} of the credits you tried, above the ${p(s.minPace)} required.`,
   });
 
