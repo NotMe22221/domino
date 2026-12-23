@@ -42,4 +42,24 @@ export const STUDENTS = [
     pellYear: 4200, loanYear: 3000, loanLimit: 7500, otherTermCredits: 6, phase: 'early', daysDone: 8, aidPaid: false, hasOldLoans: true,
     attempted: 72, earned: 66, gpa: 3.1, creditsPerTerm: 6, maxPerTerm: 7, termCost: 2600, perCreditBilling: true, refundShare: 1, drop: ['law'],
   },
+  {
+    ...base, id: 'ben', name: 'Ben', blurb: 'Nursing student with one tough lab class',
+    courses: [course('anat', 'Anatomy', 4, true), course('nutr', 'Nutrition', 3), course('ethic', 'Ethics', 4), course('span', 'Spanish', 4)],
+    pellYear: 4800, loanYear: 5500, loanLimit: 5500, otherTermCredits: 15,
+    scholarships: [{ id: 'nurse', name: 'Nursing scholarship', perYear: 4000, minCredits: 12, minGpa: 2.5, minYearCredits: 0, yearsLeft: 2 }],
+    attempted: 30, earned: 30, gpa: 3.1, drop: ['anat'],
+  },
+  {
+    ...base, id: 'nina', name: 'Nina', blurb: 'First year with a state scholarship',
+    courses: [course('chem', 'Chemistry', 4), course('phil', 'Philosophy', 4), course('micro', 'Microeconomics', 4), course('comp', 'Programming', 4)],
+    pellYear: 3600, loanYear: 3500, loanLimit: 5500, otherTermCredits: 15, term: 'spring', lateStartMax: 2,
+    scholarships: [{ id: 'promise', name: 'Promise scholarship', perYear: 5000, minCredits: 12, minGpa: 2.5, minYearCredits: 30, yearsLeft: 3 }],
+    attempted: 15, earned: 15, gpa: 3.2, drop: ['chem'],
+  },
 ];
+
+/** A starting point for someone entering their own numbers: four classes and no aid yet. */
+export const BLANK = {
+  ...base, id: 'mine', name: 'You',
+  courses: [1, 2, 3, 4].map((n) => course(`c${n}`, `Class ${n}`, 3)), drop: ['c1'],
+};

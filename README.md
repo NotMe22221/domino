@@ -2,6 +2,8 @@
 
 **What falls if you drop that class?**
 
+**Try it:** https://domino-ten-mu.vercel.app · **Play the game:** https://domino-ten-mu.vercel.app/play/
+
 Dropping one class can shrink your Pell Grant, cut your loan, end a scholarship, fail your school's aid check and push back graduation. Those rules live in different offices, so most students find out after the drop.
 
 Domino shows all of it at once, before you decide. Tap a class and the dominoes that would fall, fall, with a dollar amount on each. Then it searches for a cheaper way out.
@@ -12,6 +14,7 @@ Made for Cosmo Hacks 2026, College/University division.
 
 ## What it does
 
+- **Prices every class.** You see at a glance which class is costly to drop and which is safe.
 - **Checks the whole chain.** Full-time status, Pell Grant, federal loans, the repayment clock, scholarships, aid progress, graduation date and F-1 status.
 - **Finds ways out.** It tries late-start classes, summer retakes, incompletes and dropping a different class, then ranks them by cost.
 - **Is honest about what it doesn't know.** Some rules differ by school. Domino works out both answers and shows a range, tells you which question is worth the most money, and writes the email to your aid office.
@@ -20,7 +23,7 @@ Made for Cosmo Hacks 2026, College/University division.
 
 ## The game
 
-You run the advising desk. Five students each want to drop a class. Read the file, make up to two calls, then push. Each shelf of dominoes is one real rule.
+You run the advising desk. Seven students each want to drop a class. Read the file, make up to two calls, then push. Each shelf of dominoes is one real rule.
 
 ![A round of the game, with some shelves fallen and some standing](docs/game.jpg)
 
@@ -52,7 +55,7 @@ node scripts/build-levels.mjs
 | --- | --- |
 | `engine/rules.js` | All the rules. Give it a student and a choice, and it returns each domino with its cost and the reason |
 | `engine/sources.js` | The official page behind each rule |
-| `engine/students.js` | The five made-up students |
+| `engine/students.js` | The seven made-up students |
 | `web/` | The page: dominoes, form, email and GradBuddy |
 | `scripts/build-levels.mjs` | Runs every possible move through the engine and writes the game's levels |
 | `game/` | The Defold project |

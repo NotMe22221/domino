@@ -74,7 +74,8 @@ hand()
 PEOPLE = {
     'maya': ('#8a5a3c', '#231815', '#143f8f', 'curls'), 'jordan': ('#e8b48c', '#7a3f1d', '#c42414', 'short'),
     'sam': ('#f1c9a5', '#c98b2b', '#1c1718', 'bob'), 'priya': ('#b87a50', '#1d1414', '#c42414', 'long'),
-    'leo': ('#5f3d2a', '#17100e', '#143f8f', 'cap'),
+    'leo': ('#5f3d2a', '#17100e', '#143f8f', 'cap'), 'ben': ('#c98d5e', '#2a1a12', '#ffffff', 'flat'),
+    'nina': ('#f3d0b3', '#1d1414', '#143f8f', 'bun'),
 }
 def person(name, skin, hair, shirt, style, happy):
     im, d = canvas(200, 200)
@@ -85,11 +86,13 @@ def person(name, skin, hair, shirt, style, happy):
     if style == 'bob': rr(46, 34, 154, 128, 46, hair)
     if style == 'curls':
         for x, y in ((40, 60), (48, 34), (74, 18), (100, 16), (122, 32), (130, 60), (38, 86), (132, 86)): e(x, y, x + 34, y + 34, hair)
+    if style == 'bun': e(76, 4, 124, 52, hair)
     rr(28, 152, 172, 260, 40, shirt)
     rr(82, 118, 118, 168, 14, dark)
     e(56, 38, 144, 140, skin)
     e(50, 82, 64, 104, skin); e(136, 82, 150, 104, skin)
-    if style in ('short', 'long', 'bob', 'curls'):
+    if style == 'flat': rr(56, 24, 144, 72, 12, hair); rr(56, 60, 64, 84, 3, hair); rr(136, 60, 144, 84, 3, hair)
+    if style in ('short', 'long', 'bob', 'curls', 'bun'):
         d.pieslice((52 * S, 30 * S, 148 * S, 126 * S), 180, 360, fill=hair)
         d.pieslice((62 * S, 58 * S, 138 * S, 104 * S), 180, 360, fill=skin)
     if style == 'cap':
@@ -97,6 +100,9 @@ def person(name, skin, hair, shirt, style, happy):
     ink = '#1c1718'
     e(78, 86, 87, 96, ink); e(113, 86, 122, 96, ink)
     w = int(3.4 * S)
+    if style == 'bun':
+        for x in (68, 104): d.ellipse((x * S, 77 * S, (x + 28) * S, 105 * S), outline='#c42414', width=w)
+        d.line((96 * S, 90 * S, 104 * S, 90 * S), fill='#c42414', width=w)
     if happy:
         d.arc((82 * S, 96 * S, 118 * S, 124 * S), 20, 160, fill=ink, width=w)
     else:

@@ -32,6 +32,11 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; align-conten
 main > .wrap { padding-block: clamp(44px, 6vw, 76px); }
 main h2 + p { margin-top: 10px; color: var(--soft); }
 
+#blank { margin-top: 16px; }
+#mine details { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
+#mine summary { font-weight: 700; font-size: 19px; cursor: pointer; min-height: 44px; align-content: center; }
+#mine details p { color: var(--soft); margin-bottom: 14px; }
+
 /* The table */
 .table { background: var(--table); color: #1c1718; padding: 0 max(16px, 4vw); }
 .table > * { max-width: 1120px; margin-inline: auto; }
@@ -49,6 +54,10 @@ nav a { font-weight: 600; font-size: 16px; padding-block: 10px; }
 .classes button[aria-pressed=true] { background: #1c1718; color: #fff4d6; }
 .classes button[aria-pressed=true] strong { text-decoration: line-through; text-decoration-thickness: 2px; }
 .classes button[aria-pressed=true] span { color: #e4d6bb; }
+.classes em { font-style: normal; font-weight: 700; font-size: 16px; margin-top: 4px; }
+.classes em.bad { color: #b51f10; }
+.classes em.ok { color: #143f8f; }
+.classes [aria-pressed=true] em { color: #ffb81c; }
 
 .row { list-style: none; padding: 34px 0 22px; margin-block: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); row-gap: 26px; }
 .row li { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }

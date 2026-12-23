@@ -1,6 +1,6 @@
 import { analyze, rescues, unknowns } from '../engine/rules.js';
 import { SOURCES } from '../engine/sources.js';
-import { STUDENTS } from '../engine/students.js';
+import { STUDENTS, BLANK } from '../engine/students.js';
 import { money, range, names, describeWay, describeQuestion, email } from './words.js';
 import { colleges, majors, compare } from './gradbuddy.js';
 import { drawForm } from './form.js';
@@ -43,6 +43,15 @@ function amount(t) {
   return t.low === t.high ? money(t.high) : t.low === 0 ? `up to ${money(t.high)}` : `${money(t.low)}–${money(t.high)}`;
 }
 
+// What dropping one class, by itself, could cost.
+function price({ low, high }) {
+  if (high.critical) return ['bad', 'visa at risk'];
+  if (high.atStake) return ['bad', `${money(high.atStake)} aid at risk`];
+  if (high.cost > 0) return ['bad', low.cost <= 0 ? `up to ${money(high.cost)}` : low.cost === high.cost ? money(high.cost) : `${money(low.cost)}–${money(high.cost)}`];
+  if (high.gap) return ['bad', `${money(high.gap)} less in loans`];
+  return high.falls ? ['bad', 'has a catch'] : ['ok', 'nothing falls'];
+}
+
 let shown = '';
 function drawRow(result) {
   const row = $('row');
@@ -67,7 +76,7 @@ function drawRow(result) {
     const nextDown = sameLine(i) && result.tiles[i + 1].status === 'falls';
     const gap = li.offsetWidth; const h = li.firstChild.offsetHeight; const w = li.firstChild.offsetWidth;
     const touch = Math.min(82, (Math.asin(Math.min(1, Math.max(0.2, (gap - w) / h))) * 180) / Math.PI);
-    li.style.setProperty('--angle', `${!sameLine(i) ? 40 : nextDown ? Math.min(66, touch + 22) : touch}deg`);
+    li.style.setProperty('--angle', `${!sameLine(i) ? 26 : nextDown ? Math.min(66, touch + 22) : touch}deg`);
     li.style.setProperty('--wait', down || t.status === 'wobbles' ? `${(wait += 0.16)}s` : '0s');
     li.className = t.status;
     li.classList.toggle('back', !down && t.status !== 'wobbles');
@@ -92,7 +101,9 @@ function draw() {
   }));
   $('classes').replaceChildren(...s.courses.map((c) => {
     const off = s.drop.includes(c.id);
-    const b = el('button', { type: 'button' }, el('strong', { textContent: c.name }), el('span', { textContent: `${c.credits} credits${c.needed ? ', needed for later classes' : ''}` }));
+    const b = el('button', { type: 'button' }, el('strong', { textContent: c.name }), el('span', { textContent: `${c.credits} credits${c.needed ? ', needed later' : ''}` }));
+    const [kind, text] = price(analyze(s, { drop: [c.id] }));
+    b.append(el('em', { className: kind, textContent: text }));
     b.setAttribute('aria-pressed', off);
     b.onclick = () => {
       s.drop = off ? s.drop.filter((id) => id !== c.id) : [...s.drop, c.id];
@@ -133,6 +144,7 @@ function drawVerdict(now, plain) {
     title(`Dropping ${n} costs `, el('mark', { textContent: money(high.cost) }), '.');
   } else if (high.falls) {
     title(`Dropping ${n} has a catch.`);
+    if (!extra.length && high.cost >= 0) extra.push('You would no longer be full-time. Some housing, insurance and sports rules need that, so check those too.');
     if (high.cost < 0) extra.unshift(`You would get back at least ${money(-high.cost)} in tuition.`);
   } else {
     title(`You can drop ${n} safely.`);
@@ -190,6 +202,7 @@ function drawWhy(now) {
   }));
 }
 
+$('blank').onclick = () => { load(BLANK); save(); draw(); $('c-name-0').focus(); };
 $('reset').onclick = () => { way = null; standing = false; draw(); };
 $('copy').onclick = async () => {
   const b = $('copy');

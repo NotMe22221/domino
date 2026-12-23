@@ -9,6 +9,7 @@ local BLUE = vmath.vector4(0.078, 0.247, 0.561, 1)
 local RED = vmath.vector4(0.769, 0.141, 0.078, 1)
 local YELLOW = vmath.vector4(1, 0.722, 0.110, 1)
 local GREY = vmath.vector4(0.90, 0.87, 0.83, 1)
+local SAVE = sys.get_save_file("domino-game", "best")
 local SIZE = { heavy = 48, text = 32 }
 
 local function money(n)
@@ -81,17 +82,17 @@ local function title(self)
 	for _, n in ipairs({ "file", "tray", "marks" }) do drop(self, n) end
 	local r = root(self, "cover")
 	text(r, 80, 610, "Domino", 92, INK, nil, "heavy")
-	text(r, 84, 490, "You run the advising desk. Five students each want to drop a class. If you let the wrong one go, everything behind it falls.", 26, INK, 560)
+	text(r, 84, 490, "You run the advising desk. Seven students each want to drop a class. If you let the wrong one go, everything behind it falls.", 26, INK, 560)
 	text(r, 84, 350, "Read the file. Make up to two calls. Then push.", 26, INK, 560)
 	button(self, r, "go", 84, 270, 260, 70, "Open the desk", INK, CREAM, function() send("start") end)
 	button(self, r, "tool", 364, 270, 300, 70, "Use the real tool", WHITE, INK, open_tool)
-	local people = { "maya", "jordan", "sam", "priya", "leo" }
-	for i, p in ipairs(people) do
-		local n = box(r, 700 + ((i - 1) % 3) * 180 + (i > 3 and 90 or 0), i > 3 and 344 or 580, 190, 190, WHITE, p .. "_worried")
+	if self.best > 0 then text(r, 84, 180, "Your best: " .. self.best .. " of " .. (#levels * 3) .. " stars", 22, INK) end
+	for i, l in ipairs(levels) do
+		local n = box(r, 690 + ((i - 1) % 4) * 140 + (i > 4 and 70 or 0), i > 4 and 340 or 530, 154, 154, WHITE, l.id .. "_worried")
 		local y = gui.get_position(n).y
 		gui.animate(n, "position.y", y + 8, gui.EASING_INOUTSINE, 1.4, i * 0.2, nil, gui.PLAYBACK_LOOP_PINGPONG)
 	end
-	box(r, 690, 152, 560, 8, INK, "square")
+	box(r, 680, 180, 580, 8, INK, "square")
 end
 
 local function facts(self, r, level)
@@ -131,6 +132,12 @@ local function show_level(self, number, ys)
 	text(self.file, 412, 692, "Student " .. number .. " of " .. #levels, 20, INK)
 	self.hint = text(self.file, 1256, 692, "2 calls left", 20, INK, nil, "text", gui.PIVOT_NE)
 	cards(self, root(self, "tray"), self.level)
+	local s = text(self.file, 612, 692, self.quiet and "Sound is off" or "Sound is on", 20, INK)
+	self.buttons.sound = { node = s, action = function()
+		self.quiet = not self.quiet
+		sound.set_group_gain("master", self.quiet and 0 or 1)
+		gui.set_text(s, self.quiet and "Sound is off" or "Sound is on")
+	end }
 	local m = root(self, "marks")
 	self.tip = text(m, 930, ys[1] + 52, "Each shelf is one thing this drop could knock over. Pick your calls, then push.", 19, INK, 310)
 	for i, lane in ipairs(self.level.lanes) do
@@ -144,6 +151,9 @@ local function show_lane(self, i, result)
 	if result.falls then
 		n = box(self.marks, 940, y + 63, 14 + 10 * #result.amount, 22, RED)
 		text(n, 8, -2, result.amount, 17, WHITE)
+		-- The student flinches when something falls.
+		gui.set_position(self.face, vmath.vector3(132, 680, 0))
+		gui.animate(self.face, "position.x", 124, gui.EASING_OUTELASTIC, 0.6)
 	else
 		n = box(self.marks, 940, y + 63, 74, 22, WHITE)
 		text(n, 9, -2, "Stands", 17, INK)
@@ -151,6 +161,18 @@ local function show_lane(self, i, result)
 	text(self.marks, 940, y + 37, result.why, 15.5, INK, 318)
 	gui.set_scale(n, vmath.vector3(0.6, 0.6, 1))
 	gui.animate(n, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.3)
+end
+
+local function confetti(parent)
+	local colours = { RED, BLUE, WHITE, INK }
+	for i = 1, 46 do
+		local x = 412 + math.random() * 844
+		local n = box(parent, x, 740 + math.random() * 90, 9 + math.random() * 8, 14, colours[i % 4 + 1], "square")
+		local time = 1.5 + math.random() * 1.3
+		gui.set_pivot(n, gui.PIVOT_CENTER)
+		gui.animate(n, "position", vmath.vector3(x + math.random(-90, 90), -30, 0), gui.EASING_INSINE, time, 0, function() gui.delete_node(n) end)
+		gui.animate(n, "euler.z", math.random(-720, 720), gui.EASING_LINEAR, time)
+	end
 end
 
 local function show_result(self, m)
@@ -166,6 +188,7 @@ local function show_result(self, m)
 	end
 	local head
 	if o.damage == 0 then head = level.name .. " loses nothing."
+	elseif not o.visa and o.dollars == o.fees then head = level.name .. " only pays " .. money(o.fees) .. "."
 	elseif o.visa and o.dollars > 0 then head = level.name .. " could lose " .. money(o.dollars) .. " and the visa."
 	elseif o.visa then head = level.name .. " could lose the visa."
 	else head = level.name .. " is facing " .. money(o.dollars) .. "." end
@@ -176,16 +199,17 @@ local function show_result(self, m)
 		if m.stars == 3 and o.calls == 0 then line = "This drop was safe all along. No calls needed."
 		elseif m.stars == 3 then line = "That is the best anyone could do."
 		elseif o.damage == level.best then line = "It worked, but fewer calls would have done it."
-		else line = "There is a plan that costs nothing. Try other calls." end
+		elseif level.best == 0 then line = "There is a plan that costs nothing. Try other calls."
+		else line = "The best plan costs " .. money(level.best) .. ". Try other calls." end
 	end
-	if o.fees > 0 then line = line .. " Fees: " .. money(o.fees) .. "." end
+	if o.fees > 0 and o.dollars ~= o.fees then line = line .. " Fees: " .. money(o.fees) .. "." end
 	if o.refund > 0 then line = line .. " Tuition refund: " .. money(o.refund) .. "." end
 	text(r, 616, 82, line, 18, SOFT, 430)
 	text(r, 430, 76, "Saved so far\n" .. money(m.total), 18, INK, 170)
 	button(self, r, "go", 1078, 154, 166, 58, m.last and "Finish" or "Next", INK, CREAM, function() send("next") end)
 	button(self, r, "again", 1078, 88, 166, 56, "Retry", GREY, INK, function() send("again", { stars = m.stars }) end)
 	if m.stars >= 2 then gui.play_flipbook(self.face, level.id .. "_happy") end
-	self.settled = true
+	if m.stars == 3 then confetti(r) end
 end
 
 local function ending(self, m)
@@ -196,13 +220,19 @@ local function ending(self, m)
 	text(r, 84, 480, m.stars .. " of " .. (#levels * 3) .. " stars. The students are made up, but the rules are the real 2026–27 ones. Check your own classes before you drop one.", 26, INK, 700)
 	button(self, r, "tool", 84, 340, 330, 70, "Check my classes", INK, CREAM, open_tool)
 	button(self, r, "go", 434, 340, 230, 70, "Play again", WHITE, INK, function() send("start") end)
-	for i, l in ipairs(levels) do box(r, 84 + (i - 1) * 190, 216, 190, 190, WHITE, l.id .. "_happy") end
-	box(r, 60, 34, 1000, 8, INK, "square")
+	for i, l in ipairs(levels) do box(r, 84 + (i - 1) * 158, 206, 172, 172, WHITE, l.id .. "_happy") end
+	box(r, 60, 34, 1160, 8, INK, "square")
+	if m.stars == #levels * 3 then confetti(r) end
+	if m.stars > self.best then
+		self.best = m.stars
+		sys.save(SAVE, { best = self.best })
+	end
 end
 
 function init(self)
 	msg.post(".", "acquire_input_focus")
 	self.buttons = {}
+	self.best = sys.load(SAVE).best or 0
 	title(self)
 end
 

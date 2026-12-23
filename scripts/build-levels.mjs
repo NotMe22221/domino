@@ -14,7 +14,12 @@ const strict = (s) => {
 export const VISA_PENALTY = 20000;
 export const CALLS = 2;
 
+// Easy to hard. Each student teaches a different rule.
+const ORDER = ['ben', 'leo', 'nina', 'jordan', 'sam', 'priya', 'maya'];
+
 const FILES = {
+  ben: { swap: 'nutr', facts: ['Nursing scholarship ends below 12 credits.', 'Next year needs Anatomy.', 'Nothing later needs Nutrition.'] },
+  nina: { swap: 'phil', facts: ['Promise scholarship needs 30 credits a year.', 'Nina passed 15 in the fall.', 'Summer credits count for the year.'] },
   maya: { swap: 'stat', facts: ['Week 8 of 15. A drop is a W.', 'Merit scholarship ends below 12 credits.', "Next year's classes need Organic Chemistry."] },
   jordan: { swap: 'soc', facts: ['Week 2. Too early for a W.', 'State grant needs 12 credits a term and 24 a year.', 'Can handle 16 credits later on.'] },
   sam: { swap: 'econ', facts: ['Passed 30 of 47 credits so far.', 'Aid needs two-thirds passed. A W counts against it.', 'The school still adjusts Pell this week.'] },
@@ -53,7 +58,8 @@ export const damage = (o) => loss(o) + (o.critical ? VISA_PENALTY : 0);
 const isLane = (t) => t.id !== 'fulltime';
 
 export function buildLevels() {
-  return STUDENTS.map((s) => {
+  return ORDER.map((id) => {
+    const s = STUDENTS.find((x) => x.id === id);
     const cards = cardsFor(s);
     const outcomes = {};
     for (let bits = 0; bits < 2 ** cards.length; bits++) {

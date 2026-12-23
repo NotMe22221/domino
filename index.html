@@ -6,6 +6,11 @@
 <meta name="claude:search" content="Domino shows college students what falls if they drop a class. Pick a class and a row of black dominoes on a yellow table tips over: full-time status, Pell Grant, loan, scholarship, graduation date. It then ranks cheaper ways out and the questions to ask the aid office. A drop-a-class financial aid simulator and calculator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="See what falls before you drop a class.">
+<meta property="og:title" content="Domino: what falls if you drop that class?">
+<meta property="og:description" content="See what dropping a class could cost you, before you drop it. Then find a cheaper way out.">
+<meta property="og:image" content="https://domino-ten-mu.vercel.app/web/card.jpg">
+<meta property="og:url" content="https://domino-ten-mu.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
@@ -16,7 +21,7 @@
   </nav>
   <div class="intro">
     <h1>What falls if you drop that class?</h1>
-    <p>Tap a class. Domino checks your aid, your scholarships and your graduation date, then finds a cheaper way out.</p>
+    <p>Each price is what dropping that class could cost you in aid, scholarships and extra time. Tap one to see why, and to find a cheaper way out.</p>
   </div>
   <div class="who" id="who" role="group" aria-label="Choose an example student"></div>
   <div class="classes" id="classes" role="group" aria-label="Classes this term"></div>
@@ -75,14 +80,15 @@
 
   <section id="numbers" class="wrap">
     <h2>Use your own numbers</h2>
-    <p>Everything here stays in your browser. Start from the example and change what is different.</p>
+    <p>Everything here stays in your browser. Change the example, or start with a blank student.</p>
+    <button id="blank" class="quiet" type="button">Start blank</button>
     <form id="mine"></form>
   </section>
 
   <section class="play">
     <div class="wrap">
       <h2>Play it first</h2>
-      <p>You run the advising desk. Five students want to drop a class, and you can only make one or two calls before the deadline. The game uses the same rules as this page.</p>
+      <p>You run the advising desk. Seven students want to drop a class, and you can only make one or two calls before the deadline. The game uses the same rules as this page.</p>
       <a class="button" href="play/index.html">Open the game</a>
     </div>
   </section>
