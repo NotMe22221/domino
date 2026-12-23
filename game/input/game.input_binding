@@ -1,0 +1,7 @@
+key_trigger { input: KEY_SPACE action: "go" }
+key_trigger { input: KEY_ENTER action: "go" }
+key_trigger { input: KEY_1 action: "card1" }
+key_trigger { input: KEY_2 action: "card2" }
+key_trigger { input: KEY_3 action: "card3" }
+key_trigger { input: KEY_4 action: "card4" }
+mouse_trigger { input: MOUSE_BUTTON_1 action: "touch" }

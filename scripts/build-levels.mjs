@@ -10,6 +10,7 @@ const strict = (s) => {
   for (const a of s.scholarships) policy['ends:' + a.id] = true;
   return policy;
 };
+// Only used to rank plans and give stars. It is never shown as money.
 export const VISA_PENALTY = 20000;
 export const CALLS = 2;
 
@@ -46,7 +47,8 @@ export function choiceFor(s, cards) {
   return choice;
 }
 
-export const damage = (o) => Math.max(0, o.cost + o.gap + o.atStake + (o.critical ? VISA_PENALTY : 0));
+const loss = (o) => Math.max(0, o.cost + o.gap + o.atStake);
+export const damage = (o) => loss(o) + (o.critical ? VISA_PENALTY : 0);
 
 const isLane = (t) => t.id !== 'fulltime';
 
@@ -60,7 +62,11 @@ export function buildLevels() {
       const o = evaluate(s, choiceFor(s, used), strict(s));
       outcomes[bits] = {
         damage: damage(o),
+        dollars: loss(o),
+        visa: Boolean(o.critical),
         calls: used.length,
+        fees: o.fees,
+        refund: o.refund,
         lanes: o.tiles.filter(isLane).map((t) => ({
           falls: t.status === 'falls',
           why: t.why,
@@ -76,7 +82,7 @@ export function buildLevels() {
       total: s.courses.reduce((n, c) => n + c.credits, 0), facts: FILES[s.id].facts, cards,
       lanes: evaluate(s, {}, strict(s)).tiles.filter(isLane).map((t) => ({ id: t.id, title: t.title })),
       best, bestCalls: Math.min(...all.filter((o) => o.damage === best).map((o) => o.calls)),
-      plain: outcomes[0].damage, outcomes,
+      plain: outcomes[0].damage, plainDollars: outcomes[0].dollars, outcomes,
     };
   });
 }
@@ -90,11 +96,12 @@ const lua = (v) => {
   return '{ ' + pairs.map(([k, x]) => luaKey(k) + ' = ' + lua(x)).join(', ') + ' }';
 };
 
+export const toLua = (levels) => '-- Made by scripts/build-levels.mjs from engine/rules.js. Do not edit by hand.\nreturn {\n'
+  + levels.map((l) => '  ' + lua(l) + ',').join('\n') + '\n}\n';
+
 if (process.argv[1]?.endsWith('build-levels.mjs')) {
   const levels = buildLevels();
-  const body = levels.map((l) => '  ' + lua(l) + ',').join('\n');
-  writeFileSync(new URL('../game/main/levels.lua', import.meta.url),
-    '-- Made by scripts/build-levels.mjs from engine/rules.js. Do not edit by hand.\nreturn {\n' + body + '\n}\n');
+  writeFileSync(new URL('../game/main/levels.lua', import.meta.url), toLua(levels));
   for (const l of levels) {
     console.log(l.name + ': plain $' + l.plain + ', best $' + l.best + ' in ' + l.bestCalls + ' calls, ' + l.lanes.length + ' lanes');
     for (const [b, o] of Object.entries(l.outcomes)) {

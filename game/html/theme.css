@@ -1,0 +1,9 @@
+	html, body { background: #ffb81c; }
+	.canvas-app-progress { position: absolute; background-color: #e09a00; height: 8px; margin-top: -8px; width: 100%; }
+	.canvas-app-progress-bar { height: 8px; background-color: #1c1718; transition: transform 1s ease; transform-origin: left; font-size: 0; }
+	.buttons-background { display: flex; justify-content: space-between; align-items: center; height: 42px; padding: 0 16px; box-sizing: border-box; font: 600 15px system-ui, sans-serif; color: #1c1718; }
+	.buttons-background a { color: #1c1718; }
+	.turn { display: none; }
+	@media (orientation: portrait) and (max-width: 700px) {
+		.turn { display: block; position: fixed; left: 0; right: 0; bottom: 18vh; text-align: center; font-size: 19px; }
+	}

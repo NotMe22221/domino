@@ -1,0 +1,57 @@
+[project]
+title = Domino
+version = 0.1
+
+[bootstrap]
+main_collection = /main/main.collectionc
+
+[display]
+width = 1280
+height = 720
+high_dpi = 1
+samples = 4
+
+[render]
+clear_color_red = 1.0
+clear_color_green = 0.722
+clear_color_blue = 0.110
+clear_color_alpha = 1.0
+
+[physics]
+type = 2D
+gravity_y = -45.0
+scale = 0.02
+use_fixed_timestep = 1
+max_collision_object_count = 256
+max_contacts = 1024
+max_collisions = 512
+
+[engine]
+fixed_update_frequency = 60
+
+[sprite]
+max_count = 256
+
+[collection]
+max_instances = 512
+
+[factory]
+max_count = 32
+
+[label]
+max_count = 16
+
+[gui]
+max_count = 4
+
+[html5]
+scale_mode = fit
+htmlfile = /html/index.html
+cssfile = /html/theme.css
+heap_size = 64
+
+[input]
+game_binding = /input/game.input_bindingc
+
+[shader]
+exclude_gles_sm100 = 0

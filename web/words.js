@@ -18,6 +18,7 @@ export function describeWay(s, way) {
     case 'later': return { title: `Drop ${n} after your school locks in Pell`, body: 'Your Pell stays whole this term, but you will get a W and may lose any tuition refund. Ask for the Pell recalculation date.' };
     case 'incomplete': return { title: `Ask for an incomplete in ${n}`, body: 'You stay enrolled and finish the work later. Your instructor has to agree.' };
     case 'swap': return { title: `Drop ${n} instead`, body: `You keep ${names(s, s.drop)} and drop the one that costs you less.` };
+    case 'swap-add': return { title: `Drop ${n} instead and add a late-start class`, body: `You keep ${names(s, s.drop)}, and the ${credits(add)} you add keep your aid in place.` };
     default: return { title: way.kind, body: '' };
   }
 }

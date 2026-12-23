@@ -1,0 +1,182 @@
+-- Runs the round: sets up the shelves, pushes the dominoes, keeps the score.
+-- Which shelves fall is decided by levels.lua, made from the website's rules engine.
+local levels = require "main.levels"
+
+local FIRST_X, STEP, COUNT = 584, 33, 8 -- where each chain starts, and how it is spaced
+local LAST_X = FIRST_X + STEP * COUNT + 2
+local TOP_Y, BOTTOM_Y = 612, 240         -- the space the shelves share
+local MAX_CALLS = 2
+local PUSH = 2800
+
+local function clear(self)
+	for _, id in ipairs(self.objects or {}) do go.delete(id) end
+	self.objects, self.lanes = {}, {}
+end
+
+local function keep(self, id) table.insert(self.objects, id) return id end
+
+local function set_up(self)
+	clear(self)
+	local level = levels[self.level]
+	local n = #level.lanes
+	local gap = math.min(78, (TOP_Y - BOTTOM_Y) / (n - 1))
+	local top = (TOP_Y + BOTTOM_Y) / 2 + gap * (n - 1) / 2
+	local ys = {}
+	for i = 1, n do
+		local y = top - gap * (i - 1) - 30
+		ys[i] = y
+		local lane = { y = y, dominoes = {} }
+		keep(self, factory.create("#shelfs", vmath.vector3(738, y - 3, 0)))
+		for k = 0, COUNT - 1 do
+			local id = keep(self, factory.create("#dominos", vmath.vector3(FIRST_X + STEP * k, y + 23, 0.1)))
+			msg.post(msg.url(nil, id, "script"), "look", { id = hash("domino" .. ((k + i) % 6 + 1)) })
+			lane.dominoes[k + 1] = id
+		end
+		lane.last = keep(self, factory.create("#lasts", vmath.vector3(LAST_X, y + 30, 0.1)))
+		lane.hand = keep(self, factory.create("#hands", vmath.vector3(FIRST_X - 32, y + 34, 0.3)))
+		self.lanes[i] = lane
+	end
+	self.cards, self.calls, self.state = {}, 0, "plan"
+	msg.post("#gui", "level", { number = self.level, ys = ys })
+end
+
+local function bits(self)
+	local b = 0
+	for i in pairs(self.cards) do b = b + 2 ^ (i - 1) end
+	return b
+end
+
+local function toggle(self, i)
+	if self.state ~= "plan" or not levels[self.level].cards[i] then return end
+	if self.cards[i] then
+		self.cards[i] = nil
+		self.calls = self.calls - 1
+	elseif self.calls < MAX_CALLS then
+		self.cards[i] = true
+		self.calls = self.calls + 1
+	else
+		msg.post("#gui", "no_calls")
+		return
+	end
+	sound.play("#tap")
+	msg.post("#gui", "cards", { cards = self.cards, calls = self.calls })
+end
+
+local function push_lane(lane)
+	local x = go.get_position(lane.hand)
+	go.animate(lane.hand, "position.x", go.PLAYBACK_ONCE_PINGPONG, x.x + 14, go.EASING_INOUTQUAD, 0.5)
+	timer.delay(0.2, false, function()
+		local first = lane.dominoes[1]
+		local p = go.get_position(first)
+		msg.post(msg.url(nil, first, "co"), "apply_force", { force = vmath.vector3(PUSH, 0, 0), position = p + vmath.vector3(0, 21, 0) })
+	end)
+end
+
+local function push(self)
+	if self.state ~= "plan" then return end
+	self.state = "falling"
+	self.outcome = levels[self.level].outcomes[bits(self)]
+	self.time, self.shown, self.frames = 0, 0, 0
+	msg.post("#gui", "pushed")
+	for i, lane in ipairs(self.lanes) do
+		lane.falls = self.outcome.lanes[i].falls
+		lane.start = 0.6 + (i - 1) * 0.4
+		if not lane.falls then
+			-- Your help lifts two dominoes out, so the chain has a gap to stop at.
+			for k = 5, 6 do
+				local id = lane.dominoes[k]
+				msg.post(msg.url(nil, id, "co"), "disable")
+				go.animate(id, "position.y", go.PLAYBACK_ONCE_FORWARD, lane.y + 60, go.EASING_OUTBACK, 0.35, 0.05 * (k - 5))
+				go.animate(msg.url(nil, id, "sprite"), "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_LINEAR, 0.25, 0.3)
+			end
+		end
+	end
+end
+
+local function tilt(id)
+	local up = vmath.rotate(go.get_rotation(id), vmath.vector3(0, 1, 0))
+	return math.deg(math.acos(math.max(-1, math.min(1, up.y))))
+end
+
+local function show_lane(self, i)
+	self.lanes[i].done = true
+	self.lanes[i].took = self.time - self.lanes[i].start
+	self.shown = self.shown + 1
+	if self.lanes[i].falls then sound.play("#thud") end
+	msg.post("#gui", "lane", { index = i, result = self.outcome.lanes[i] })
+end
+
+local function finish(self)
+	self.state = "done"
+	local level, o = levels[self.level], self.outcome
+	if sys.get_engine_info().is_debug then
+		-- Checks that the physics showed what the rules said.
+		for i, lane in ipairs(self.lanes) do
+			local match = lane.falls == (tilt(lane.last) > 45)
+			print(string.format("LANE level %d cards %d shelf %d %s %.1fs fps %.0f", self.level, bits(self), i, match and "ok" or "MISMATCH", lane.took, self.frames / self.time))
+		end
+	end
+	local stars
+	if o.damage == level.best then stars = o.calls == level.bestCalls and 3 or 2
+	elseif o.damage <= level.plain / 2 then stars = 2
+	elseif o.damage < level.plain then stars = 1
+	else stars = 0 end
+	self.total = self.total + math.max(0, level.plainDollars - o.dollars)
+	self.stars = self.stars + stars
+	if stars == 3 then sound.play("#win") end
+	msg.post("#gui", "result", { stars = stars, outcome = o, cards = self.cards, last = self.level == #levels, total = self.total, all_stars = self.stars })
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	msg.post("@render:", "use_fixed_fit_projection", { near = -1, far = 1 })
+	self.level, self.total, self.stars, self.state, self.last_clack = 1, 0, 0, "title", 0
+	self.objects = {}
+end
+
+function update(self, dt)
+	self.last_clack = self.last_clack + dt
+	if self.state ~= "falling" then return end
+	self.time = self.time + dt
+	self.frames = self.frames + 1
+	for i, lane in ipairs(self.lanes) do
+		local t = self.time - lane.start
+		if t > 0 and not lane.pushed then lane.pushed = true push_lane(lane) end
+		if not lane.done then
+			-- A falling shelf is done when its red tile goes over, a safe one when the chain reaches the gap.
+			local watch = lane.falls and lane.last or lane.dominoes[4]
+			if tilt(watch) > 50 or t > 8 then show_lane(self, i) end
+		end
+	end
+	if self.shown == #self.lanes then
+		self.state = "settling"
+		timer.delay(0.7, false, function() finish(self) end)
+	end
+end
+
+function on_message(self, message_id, message)
+	if message_id == hash("clack") then
+		if self.last_clack > 0.045 then
+			self.last_clack = 0
+			sound.play("#clack", { gain = 0.35 + math.random() * 0.25, speed = 0.9 + math.random() * 0.25 })
+		end
+	elseif message_id == hash("card") then toggle(self, message.index)
+	elseif message_id == hash("push") then push(self)
+	elseif message_id == hash("start") then self.level, self.total, self.stars = 1, 0, 0 set_up(self)
+	elseif message_id == hash("again") then
+		-- Playing a level again replaces its score.
+		local level = levels[self.level]
+		self.total = self.total - math.max(0, level.plainDollars - self.outcome.dollars)
+		self.stars = self.stars - message.stars
+		set_up(self)
+	elseif message_id == hash("next") then
+		if self.level < #levels then
+			self.level = self.level + 1
+			set_up(self)
+		else
+			clear(self)
+			self.state = "title"
+			msg.post("#gui", "ending", { total = self.total, stars = self.stars })
+		end
+	end
+end

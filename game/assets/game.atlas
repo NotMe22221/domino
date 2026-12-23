@@ -1,0 +1,24 @@
+images { image: "/assets/images/domino1.png" }
+images { image: "/assets/images/domino2.png" }
+images { image: "/assets/images/domino3.png" }
+images { image: "/assets/images/domino4.png" }
+images { image: "/assets/images/domino5.png" }
+images { image: "/assets/images/domino6.png" }
+images { image: "/assets/images/hand.png" }
+images { image: "/assets/images/jordan_happy.png" }
+images { image: "/assets/images/jordan_worried.png" }
+images { image: "/assets/images/last.png" }
+images { image: "/assets/images/leo_happy.png" }
+images { image: "/assets/images/leo_worried.png" }
+images { image: "/assets/images/maya_happy.png" }
+images { image: "/assets/images/maya_worried.png" }
+images { image: "/assets/images/panel.png" }
+images { image: "/assets/images/priya_happy.png" }
+images { image: "/assets/images/priya_worried.png" }
+images { image: "/assets/images/sam_happy.png" }
+images { image: "/assets/images/sam_worried.png" }
+images { image: "/assets/images/square.png" }
+images { image: "/assets/images/star.png" }
+images { image: "/assets/images/star_off.png" }
+margin: 2
+extrude_borders: 2

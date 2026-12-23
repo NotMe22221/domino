@@ -259,7 +259,7 @@ export function rescues(s, choice) {
   const drop = choice.drop ?? [];
   if (!drop.length) return [];
   const options = [];
-  const push = (kind, c, extra = {}) => options.push({ kind, choice: c, ...extra });
+  const push = (kind, c) => options.push({ kind, choice: c });
   const size = sum(s.courses.filter((c) => drop.includes(c.id)).map((c) => c.credits));
 
   for (let add = 1; add <= (s.lateStartMax ?? 0); add++) push('add', { drop, add });
@@ -269,14 +269,18 @@ export function rescues(s, choice) {
   // Schools usually grant an incomplete only when most of the work is done.
   if (s.daysDone / s.daysInTerm >= 0.6) push('incomplete', { incomplete: drop });
   if (drop.length === 1) {
-    for (const c of s.courses) if (!drop.includes(c.id) && !c.needed) push('swap', { drop: [c.id] }, { swap: c.id });
+    for (const c of s.courses) {
+      if (drop.includes(c.id) || c.needed) continue;
+      push('swap', { drop: [c.id] });
+      for (let add = 1; add <= (s.lateStartMax ?? 0); add++) push('swap-add', { drop: [c.id], add });
+    }
   }
 
   const plain = analyze(s, choice);
   const score = (a) => [a.high.critical ? 1 : 0, a.high.atStake ? 1 : 0, worst(a.high), worst(a.low)];
   const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
   // When the cost is the same, the simpler step comes first.
-  const effort = { later: 1, add: 2, swap: 2, incomplete: 3, summer: 4, 'add-summer': 5 };
+  const effort = { later: 1, add: 2, swap: 2, incomplete: 3, summer: 4, 'swap-add': 5, 'add-summer': 6 };
   const best = {};
   for (const o of options) {
     o.result = analyze(s, o.choice);

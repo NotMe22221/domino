@@ -1,0 +1,244 @@
+-- Draws everything except the dominoes: the student's file, the cards and the results.
+local levels = require "main.levels"
+
+local INK = vmath.vector4(0.110, 0.090, 0.094, 1)
+local WHITE = vmath.vector4(1, 1, 1, 1)
+local CREAM = vmath.vector4(1, 0.957, 0.839, 1)
+local SOFT = vmath.vector4(0.36, 0.32, 0.31, 1)
+local BLUE = vmath.vector4(0.078, 0.247, 0.561, 1)
+local RED = vmath.vector4(0.769, 0.141, 0.078, 1)
+local YELLOW = vmath.vector4(1, 0.722, 0.110, 1)
+local GREY = vmath.vector4(0.90, 0.87, 0.83, 1)
+local SIZE = { heavy = 48, text = 32 }
+
+local function money(n)
+	local s = tostring(math.floor(n + 0.5))
+	while true do
+		local k
+		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
+		if k == 0 then return "$" .. s end
+	end
+end
+
+local function box(parent, x, y, w, h, colour, picture)
+	local n = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(w, h, 0))
+	gui.set_pivot(n, gui.PIVOT_NW)
+	gui.set_texture(n, "game")
+	gui.play_flipbook(n, picture or "panel")
+	if not picture then gui.set_slice9(n, vmath.vector4(14, 14, 14, 14)) end
+	gui.set_size_mode(n, gui.SIZE_MODE_MANUAL)
+	gui.set_size(n, vmath.vector3(w, h, 0))
+	gui.set_color(n, colour or WHITE)
+	if parent then gui.set_parent(n, parent) end
+	return n
+end
+
+local function text(parent, x, y, str, size, colour, width, font, pivot)
+	font = font or "text"
+	local scale = size / SIZE[font]
+	local n = gui.new_text_node(vmath.vector3(x, y, 0), str)
+	gui.set_font(n, font)
+	gui.set_pivot(n, pivot or gui.PIVOT_NW)
+	gui.set_scale(n, vmath.vector3(scale, scale, 1))
+	gui.set_color(n, colour or INK)
+	gui.set_leading(n, 1.02)
+	if width then
+		gui.set_size(n, vmath.vector3(width / scale, 40, 0))
+		gui.set_line_break(n, true)
+	end
+	if parent then gui.set_parent(n, parent) end
+	return n
+end
+
+local function root(self, name)
+	if self[name] then gui.delete_node(self[name]) end
+	local n = gui.new_box_node(vmath.vector3(0, 0, 0), vmath.vector3(1, 1, 0))
+	gui.set_visible(n, false)
+	gui.set_inherit_alpha(n, false)
+	self[name] = n
+	return n
+end
+
+local function drop(self, name)
+	if self[name] then gui.delete_node(self[name]) self[name] = nil end
+end
+
+local function button(self, parent, id, x, y, w, h, label, colour, ink, action)
+	local n = box(parent, x, y, w, h, colour)
+	text(n, w / 2, -h / 2, label, 22, ink, nil, "heavy", gui.PIVOT_CENTER)
+	self.buttons[id] = { node = n, action = action }
+	return n
+end
+
+local function send(id, data) msg.post("#script", id, data or {}) end
+
+local function open_tool()
+	if html5 then html5.run("window.location.href='../index.html'") else sys.open_url("https://github.com/") end
+end
+
+local function title(self)
+	self.buttons = {}
+	for _, n in ipairs({ "file", "tray", "marks" }) do drop(self, n) end
+	local r = root(self, "cover")
+	text(r, 80, 610, "Domino", 92, INK, nil, "heavy")
+	text(r, 84, 490, "You run the advising desk. Five students each want to drop a class. If you let the wrong one go, everything behind it falls.", 26, INK, 560)
+	text(r, 84, 350, "Read the file. Make up to two calls. Then push.", 26, INK, 560)
+	button(self, r, "go", 84, 270, 260, 70, "Open the desk", INK, CREAM, function() send("start") end)
+	button(self, r, "tool", 364, 270, 300, 70, "Use the real tool", WHITE, INK, open_tool)
+	local people = { "maya", "jordan", "sam", "priya", "leo" }
+	for i, p in ipairs(people) do
+		local n = box(r, 700 + ((i - 1) % 3) * 180 + (i > 3 and 90 or 0), i > 3 and 344 or 580, 190, 190, WHITE, p .. "_worried")
+		local y = gui.get_position(n).y
+		gui.animate(n, "position.y", y + 8, gui.EASING_INOUTSINE, 1.4, i * 0.2, nil, gui.PLAYBACK_LOOP_PINGPONG)
+	end
+	box(r, 690, 152, 560, 8, INK, "square")
+end
+
+local function facts(self, r, level)
+	box(r, 24, 696, 370, 672, WHITE)
+	box(r, 40, 680, 338, 176, YELLOW)
+	self.face = box(r, 124, 680, 176, 176, WHITE, level.id .. "_worried")
+	text(r, 44, 488, level.name, 40, INK, nil, "heavy")
+	text(r, 44, 440, level.blurb, 19, SOFT, 330)
+	text(r, 44, 386, "Wants to drop " .. level.class .. ". That is " .. level.credits .. " of " .. level.total .. " credits.", 23, INK, 330)
+	local y = 292
+	for _, f in ipairs(level.facts) do
+		box(r, 44, y - 7, 10, 10, RED, "square")
+		text(r, 66, y, f, 20, INK, 306)
+		local size = resource.get_text_metrics(gui.get_font_resource("text"), f, { width = 306 * 32 / 20, line_break = true })
+		y = y - size.height * (20 / 32) - 14
+	end
+end
+
+local function cards(self, r, level)
+	self.card = {}
+	for i, c in ipairs(level.cards) do
+		local x = 412 + (i - 1) * 160
+		local n = box(r, x, 162, 152, 138, BLUE)
+		local t = text(n, 12, -12, c.title, 20, WHITE, 130)
+		local s = text(n, 12, -86, c.note, 16, CREAM, 130)
+		self.card[i] = { node = n, title = t, note = s }
+		self.buttons["card" .. i] = { node = n, action = function() send("card", { index = i }) end }
+	end
+	button(self, r, "go", 1062, 162, 194, 138, "Push", INK, CREAM, function() send("push") end)
+end
+
+local function show_level(self, number, ys)
+	self.buttons = {}
+	self.level, self.ys = levels[number], ys
+	drop(self, "cover") drop(self, "tray") drop(self, "marks")
+	facts(self, root(self, "file"), self.level)
+	text(self.file, 412, 692, "Student " .. number .. " of " .. #levels, 20, INK)
+	self.hint = text(self.file, 1256, 692, "2 calls left", 20, INK, nil, "text", gui.PIVOT_NE)
+	cards(self, root(self, "tray"), self.level)
+	local m = root(self, "marks")
+	self.tip = text(m, 930, ys[1] + 52, "Each shelf is one thing this drop could knock over. Pick your calls, then push.", 19, INK, 310)
+	for i, lane in ipairs(self.level.lanes) do
+		text(m, 412, ys[i] + 40, lane.title, 19, INK, 118, "text", gui.PIVOT_NW)
+	end
+end
+
+local function show_lane(self, i, result)
+	local y = self.ys[i]
+	local n
+	if result.falls then
+		n = box(self.marks, 930, y + 63, 14 + 10 * #result.amount, 22, RED)
+		text(n, 8, -2, result.amount, 17, WHITE)
+	else
+		n = box(self.marks, 930, y + 63, 74, 22, WHITE)
+		text(n, 9, -2, "Stands", 17, INK)
+	end
+	text(self.marks, 930, y + 37, result.why, 15.5, INK, 326)
+	gui.set_scale(n, vmath.vector3(0.6, 0.6, 1))
+	gui.animate(n, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.3)
+end
+
+local function show_result(self, m)
+	self.buttons = {}
+	local r, o, level = root(self, "tray"), m.outcome, self.level
+	box(r, 412, 166, 844, 146, WHITE)
+	for i = 1, 3 do
+		local s = box(r, 426 + (i - 1) * 58, 146, 54, 54, WHITE, i <= m.stars and "star" or "star_off")
+		gui.set_pivot(s, gui.PIVOT_CENTER)
+		gui.set_position(s, vmath.vector3(456 + (i - 1) * 58, 122, 0))
+		gui.set_scale(s, vmath.vector3(0.01, 0.01, 1))
+		gui.animate(s, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.35, 0.12 * i)
+	end
+	local head
+	if o.damage == 0 then head = level.name .. " loses nothing."
+	elseif o.visa and o.dollars > 0 then head = level.name .. " could lose " .. money(o.dollars) .. " and the visa."
+	elseif o.visa then head = level.name .. " could lose the visa."
+	else head = level.name .. " is facing " .. money(o.dollars) .. "." end
+	text(r, 616, 152, head, 27, INK, 440, "heavy")
+	local line
+	for i, c in ipairs(level.cards) do if m.cards[i] and c.refused then line = c.refused end end
+	if not line then
+		if m.stars == 3 and o.calls == 0 then line = "This drop was safe all along. No calls needed."
+		elseif m.stars == 3 then line = "That is the best anyone could do."
+		elseif o.damage == level.best then line = "It worked, but fewer calls would have done it."
+		else line = "There is a plan that costs nothing. Try other calls." end
+	end
+	if o.fees > 0 then line = line .. " Fees: " .. money(o.fees) .. "." end
+	if o.refund > 0 then line = line .. " Tuition refund: " .. money(o.refund) .. "." end
+	text(r, 616, 82, line, 18, SOFT, 430)
+	text(r, 430, 76, "Saved so far\n" .. money(m.total), 18, INK, 170)
+	button(self, r, "go", 1078, 154, 166, 58, m.last and "Finish" or "Next", INK, CREAM, function() send("next") end)
+	button(self, r, "again", 1078, 88, 166, 56, "Retry", GREY, INK, function() send("again", { stars = m.stars }) end)
+	if m.stars >= 2 then gui.play_flipbook(self.face, level.id .. "_happy") end
+	self.settled = true
+end
+
+local function ending(self, m)
+	title(self)
+	local r = root(self, "cover")
+	self.buttons = {}
+	text(r, 80, 640, "You saved them " .. money(m.total) .. ".", 60, INK, 1100, "heavy")
+	text(r, 84, 480, m.stars .. " of " .. (#levels * 3) .. " stars. The students are made up, but the rules are the real 2026–27 ones. Check your own classes before you drop one.", 26, INK, 700)
+	button(self, r, "tool", 84, 340, 330, 70, "Check my classes", INK, CREAM, open_tool)
+	button(self, r, "go", 434, 340, 230, 70, "Play again", WHITE, INK, function() send("start") end)
+	for i, l in ipairs(levels) do box(r, 84 + (i - 1) * 190, 216, 190, 190, WHITE, l.id .. "_happy") end
+	box(r, 60, 34, 1000, 8, INK, "square")
+end
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.buttons = {}
+	title(self)
+end
+
+function on_message(self, id, m)
+	if id == hash("level") then show_level(self, m.number, m.ys)
+	elseif id == hash("cards") then
+		for i, c in ipairs(self.card) do
+			local on = m.cards[i]
+			gui.set_color(c.node, on and INK or BLUE)
+			gui.animate(c.node, "position.y", on and 174 or 162, gui.EASING_OUTQUAD, 0.12)
+		end
+		local left = 2 - m.calls
+		gui.set_text(self.hint, left == 1 and "1 call left" or left .. " calls left")
+		gui.set_color(self.hint, INK)
+	elseif id == hash("no_calls") then
+		gui.set_text(self.hint, "No calls left. Take one back first.")
+		gui.set_color(self.hint, RED)
+	elseif id == hash("pushed") then
+		self.buttons = {}
+		gui.set_enabled(self.tip, false)
+		for i = 1, #self.card do gui.set_alpha(self.card[i].node, 0.45) end
+	elseif id == hash("lane") then show_lane(self, m.index, m.result)
+	elseif id == hash("result") then show_result(self, m)
+	elseif id == hash("ending") then ending(self, m)
+	end
+end
+
+function on_input(self, action_id, action)
+	if not action.pressed or not action_id then return end
+	if action_id == hash("touch") then
+		for _, b in pairs(self.buttons) do
+			if gui.pick_node(b.node, action.x, action.y) then b.action() return true end
+		end
+		return
+	end
+	for name, b in pairs(self.buttons) do
+		if action_id == hash(name) then b.action() return true end
+	end
+end

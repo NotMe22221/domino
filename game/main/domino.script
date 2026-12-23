@@ -1,0 +1,8 @@
+-- One domino. It only reports a hard hit, so the game can play a sound.
+function on_message(self, message_id, message, sender)
+	if message_id == hash("contact_point_response") and message.relative_velocity and vmath.length(message.relative_velocity) > 45 then
+		msg.post("/game#script", "clack")
+	elseif message_id == hash("look") then
+		msg.post("#sprite", "play_animation", { id = message.id })
+	end
+end
