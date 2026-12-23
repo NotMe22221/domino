@@ -3,3 +3,4 @@ game/build/
 game/.internal/
 game/bundle/
 *.log
+notes/

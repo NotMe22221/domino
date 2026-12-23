@@ -142,13 +142,13 @@ local function show_lane(self, i, result)
 	local y = self.ys[i]
 	local n
 	if result.falls then
-		n = box(self.marks, 930, y + 63, 14 + 10 * #result.amount, 22, RED)
+		n = box(self.marks, 940, y + 63, 14 + 10 * #result.amount, 22, RED)
 		text(n, 8, -2, result.amount, 17, WHITE)
 	else
-		n = box(self.marks, 930, y + 63, 74, 22, WHITE)
+		n = box(self.marks, 940, y + 63, 74, 22, WHITE)
 		text(n, 9, -2, "Stands", 17, INK)
 	end
-	text(self.marks, 930, y + 37, result.why, 15.5, INK, 326)
+	text(self.marks, 940, y + 37, result.why, 15.5, INK, 318)
 	gui.set_scale(n, vmath.vector3(0.6, 0.6, 1))
 	gui.animate(n, "scale", vmath.vector3(1, 1, 1), gui.EASING_OUTBACK, 0.3)
 end
