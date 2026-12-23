@@ -1,0 +1,5 @@
+node_modules/
+game/build/
+game/.internal/
+game/bundle/
+*.log

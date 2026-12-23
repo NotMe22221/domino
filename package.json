@@ -1,0 +1,12 @@
+{
+  "name": "domino",
+  "version": "0.1.0",
+  "private": true,
+  "description": "See what falls before you drop a class.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
