@@ -2,7 +2,7 @@
 
 **What falls if you drop that class?**
 
-**Try it:** https://domino-ten-mu.vercel.app · **Play the game:** https://domino-ten-mu.vercel.app/play/
+**Try it:** https://domino-ten-mu.vercel.app · **Play the game:** https://domino-ten-mu.vercel.app/play/ · **Watch the demo:** https://www.youtube.com/watch?v=InkBv19JVw4
 
 Dropping one class can shrink your Pell Grant, cut your loan, end a scholarship, fail your school's aid check and push back graduation. Those rules live in different offices, so most students find out after the drop.
 
