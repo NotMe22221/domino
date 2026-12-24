@@ -148,3 +148,5 @@ footer.wrap { padding-block: 32px 48px; color: var(--soft); font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { *, .tile { transition: none !important; } html { scroll-behavior: auto; } }
 @media (max-width: 350px) { .classes { grid-template-columns: 1fr; } }
+@media (max-width: 400px) { nav { gap: 12px; } nav strong { flex: none; } nav span { display: flex; gap: 14px; } nav a { margin: 0; font-size: 15px; white-space: nowrap; } }
+@media (max-width: 350px) { nav { gap: 10px; } nav strong { font-size: 18px; } nav span { gap: 12px; } nav a { font-size: 14px; } }
