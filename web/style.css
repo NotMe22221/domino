@@ -147,3 +147,4 @@ footer.wrap { padding-block: 32px 48px; color: var(--soft); font-size: 15px; }
   .bar { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { *, .tile { transition: none !important; } html { scroll-behavior: auto; } }
+@media (max-width: 350px) { .classes { grid-template-columns: 1fr; } }

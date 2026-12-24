@@ -78,7 +78,7 @@ The 2026–27 Federal Student Aid Handbook and the Education Department's July 2
 
 ## How AI was used
 
-I used Claude Code (Anthropic's AI coding tool) heavily. It researched the aid rules, suggested project ideas, and wrote the code, tests, artwork, sound scripts and this README. I chose this idea from the options and decided to build the tool and the game together. There is no AI inside Domino itself: every number comes from written rules you can read in `engine/rules.js`.
+I used Claude Code (Anthropic's AI coding tool) heavily. It researched the aid rules, suggested project ideas, and wrote the code, tests, artwork, sound scripts and this README. I chose this idea from the options, decided to build the tool and the game together, set up this repository and put the site online. Claude Code also edited the demo video from recordings of the real site and game, and the video's voice and music were made with ElevenLabs. There is no AI inside Domino itself: every number comes from written rules you can read in `engine/rules.js`.
 
 ## Credits
 

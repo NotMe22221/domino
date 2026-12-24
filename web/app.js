@@ -230,6 +230,7 @@ $('borrow').addEventListener('submit', async (e) => {
   e.preventDefault();
   const out = $('borrowOut'); const button = e.target.querySelector('button');
   const extra = Number($('b-amount').value);
+  if (!(extra > 0)) { out.replaceChildren(el('p', { textContent: 'There is nothing to borrow. Enter an amount above $0 to compare.' })); return; }
   button.disabled = true; out.replaceChildren(el('p', { textContent: 'Asking GradBuddy for two plans.' }));
   try {
     const college = found.find((x) => x.name === $('b-college').value)?.unit_id ?? $('b-college').value;
@@ -244,7 +245,7 @@ $('borrow').addEventListener('submit', async (e) => {
         el('p', {}, 'Bars show the total you would repay on loans for the whole degree. Open the full plans on GradBuddy: ', link(before, 'as things are'), ' or ', link(after, 'covering the drop'), '.'),
       );
     } else if (before.ok) {
-      out.replaceChildren(el('h3', { textContent: `Your loans could not cover another ${money(extra)}.` }), el('p', {}, `GradBuddy found no workable plan once this cost is added: ${after.title} ${after.fixes[0]?.body ?? ''} `, link(before, 'See the plan without it'), '.'));
+      out.replaceChildren(el('h3', { textContent: `Your loans could not cover another ${money(extra)}.` }), el('p', {}, `GradBuddy found no workable plan once this cost is added. ${after.title}${/[.!?]$/.test(after.title) ? '' : '.'} ${after.fixes[0]?.body ?? ''} `, link(before, 'See the plan without it'), '.'));
     } else {
       out.replaceChildren(el('h3', { textContent: before.title }), el('p', { textContent: `This is before adding the cost of dropping. ${before.fixes[0]?.body ?? ''}` }));
     }

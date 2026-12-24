@@ -8,8 +8,15 @@ async function call(path, body) {
   } catch {
     throw new Error('GradBuddy could not be reached. Check your connection and try again.');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message ?? data.error?.message ?? (typeof data.error === 'string' ? data.error : `GradBuddy answered with an error (${res.status}).`));
+  const data = await res.json().catch(() => null);
+  if (!data) throw new Error(`GradBuddy is having trouble right now${res.ok ? '' : ` (error ${res.status})`}. Try again in a minute.`);
+  if (!res.ok) {
+    if (res.status === 429) throw new Error('GradBuddy is busy right now. Try again in a minute.');
+    const why = data.message ?? data.error?.message ?? (typeof data.error === 'string' ? data.error : '');
+    if (why.startsWith('person.college')) throw new Error("GradBuddy doesn't know that college. Check the state, then pick a college from the list.");
+    if (why.startsWith('person.major')) throw new Error("GradBuddy doesn't list that major at this college. Pick one from the list.");
+    throw new Error(why || `GradBuddy answered with an error (${res.status}).`);
+  }
   return data;
 }
 
