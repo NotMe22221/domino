@@ -99,14 +99,16 @@ function draw() {
     b.onclick = () => load(x);
     return b;
   }));
+  // While a way out is showing, cross out the classes that way drops.
+  const dropped = way ? way.choice.drop ?? [] : s.drop;
   $('classes').replaceChildren(...s.courses.map((c) => {
-    const off = s.drop.includes(c.id);
+    const off = dropped.includes(c.id);
     const b = el('button', { type: 'button' }, el('strong', { textContent: c.name }), el('span', { textContent: `${c.credits} credits${c.needed ? ', needed later' : ''}` }));
     const [kind, text] = price(analyze(s, { drop: [c.id] }));
     b.append(el('em', { className: kind, textContent: text }));
     b.setAttribute('aria-pressed', off);
     b.onclick = () => {
-      s.drop = off ? s.drop.filter((id) => id !== c.id) : [...s.drop, c.id];
+      s.drop = off ? dropped.filter((id) => id !== c.id) : [...dropped, c.id];
       way = null; standing = false; if (s.id === 'mine') save(); draw();
       $('classes').children[s.courses.indexOf(c)]?.focus();
     };
